@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local development (never commit .dev.vars)
+ADMIN_PASSWORD=change-me-locally
+# Optional, for testing automatic status and email locally:
+# YOUTUBE_API_KEY=
+# RESEND_API_KEY=
+# MAIL_FROM=Abraham Adegoke <live@abrahamadegoke.com>
+# SITE_URL=http://localhost:8787

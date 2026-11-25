@@ -1,0 +1,47 @@
+{
+	"name": "abrahamadegoke",
+	"account_id": "dc248e2b8f9c2ca793cc2598aea510dd",
+	"main": "worker/index.js",
+	"compatibility_date": "2025-01-01",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*",
+			"/media/*",
+			"/blog/*",
+			"/portfolio/*",
+			"/sitemap.xml",
+			"/series/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "abrahamadegoke-db",
+			"database_id": "9b9d6d52-281f-497a-ae47-777a755449ec"
+		}
+	],
+	"routes": [
+		{
+			"pattern": "abrahamadegoke.com",
+			"custom_domain": true
+		},
+		{
+			"pattern": "www.abrahamadegoke.com",
+			"custom_domain": true
+		}
+	],
+	"triggers": {
+		"crons": [
+			"*/5 * * * *"
+		]
+	},
+	"r2_buckets": [
+	{
+		"binding": "MEDIA",
+		"bucket_name": "abrahamadegoke-media"
+	}
+]
+}

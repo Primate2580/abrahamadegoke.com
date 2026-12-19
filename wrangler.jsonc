@@ -12,8 +12,10 @@
 			"/media/*",
 			"/blog/*",
 			"/portfolio/*",
-			"/sitemap.xml",
-			"/series/*"
+			"/series/*",
+			"/podcast/*",
+			"/s/*",
+			"/sitemap.xml"
 		]
 	},
 	"d1_databases": [
@@ -39,9 +41,9 @@
 		]
 	},
 	"r2_buckets": [
-	{
-		"binding": "MEDIA",
-		"bucket_name": "abrahamadegoke-media"
-	}
-]
+		{
+			"binding": "MEDIA",
+			"bucket_name": "abrahamadegoke-media"
+		}
+	]
 }

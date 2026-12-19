@@ -385,3 +385,12 @@ a.footer-credit { text-underline-offset: 3px; }
   .adm-arrows button { min-width: 40px; }
   .adm-out { padding: 0 .6rem; font-size: .95rem; }
 }
+
+/* ---- Share link panel (admin) ---- */
+.share { background: #fff; border: 1.5px solid #e4dccd; border-radius: 14px; padding: 1rem 1.2rem; margin: .5rem 0 1rem; display: grid; gap: .6rem; }
+.share-title { margin: 0; font-weight: 800; max-width: none; }
+.share input[readonly] { background: #f7f3ea; }
+.share .btn { min-height: 44px; padding: .4rem 1.2rem; }
+.share-more { gap: .5rem; }
+.post-title a, .episodes h2 a { color: inherit; text-decoration: none; }
+.episodes h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }

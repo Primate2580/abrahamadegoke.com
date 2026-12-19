@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { fmtDate } from '../lib/util'
 import RichEditor from '../components/RichEditor.jsx'
 import { LibraryButton } from './AdminMedia.jsx'
+import { CopyLink, SharePanel } from '../components/ShareLink.jsx'
 
 function Msg({ error }) { return error ? <p className="error" role="alert">{error}</p> : null }
 
@@ -24,6 +25,7 @@ function RecordList({ path, route, title, noun }) {
           <li key={r.id}>
             <Link to={`/admin/${route}/${r.id}`}>{r.title}</Link>
             <small>{r.published ? fmtDate(r.published_at) : 'Draft'}</small>
+            <CopyLink kind={noun} id={r.id} published={!!r.published} />
             <button className="link-btn" onClick={() => dup(r.id)}>Duplicate</button>
             <button className="link-btn" onClick={() => del(r.id)}>Delete</button>
           </li>
@@ -57,20 +59,24 @@ export function PostEdit() {
   const [f, setF] = useState({ title: '', slug: '', excerpt: '', cover: '', body: '', video_url: '', audio_url: '', tags: '', published: 1, published_at: '' })
   const [ready, setReady] = useState(isNew)
   const [err, setErr] = useState('')
+  const [ok, setOk] = useState('')
   useEffect(() => { if (!isNew) api('/api/admin/posts/' + id).then((r) => { setF(r); setReady(true) }).catch((x) => setErr(x.message)) }, [id, isNew])
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }))
   const save = async (e) => {
     e.preventDefault(); setErr('')
     try {
       const body = { ...f, published: f.published ? 1 : 0 }
-      if (isNew) await api('/api/admin/posts', { method: 'POST', body })
+      let sid = id
+      if (isNew) sid = (await api('/api/admin/posts', { method: 'POST', body })).id
       else await api('/api/admin/posts/' + id, { method: 'PUT', body })
-      nav(-1)
+      setOk('Saved.')
+      if (isNew) nav(`/admin/posts/${sid}`, { replace: true })
     } catch (x) { setErr(x.message) }
   }
   return (
     <form onSubmit={save} className="adm-form wide">
       <h1>{isNew ? 'Add blog post' : 'Edit blog post'}</h1>
+      {!isNew && <SharePanel kind="post" id={id} title={f.title} published={!!f.published} />}
       <label htmlFor="p-title">Title</label><input id="p-title" value={f.title} onChange={(e) => set('title')(e.target.value)} required />
       <label htmlFor="p-slug">Web address ending (optional)</label><input id="p-slug" value={f.slug} onChange={(e) => set('slug')(e.target.value)} placeholder="made from the title if empty" />
       <label htmlFor="p-ex">Short summary (shown on the list and in link previews)</label><textarea id="p-ex" rows="2" value={f.excerpt} onChange={(e) => set('excerpt')(e.target.value)} />
@@ -81,6 +87,7 @@ export function PostEdit() {
       <FileField id="p-audio" label="Audio (Spotify link or uploaded MP3/M4A)" value={f.audio_url} onChange={set('audio_url')} type="audio" />
       <label htmlFor="p-tags">Tags (separated by commas)</label><input id="p-tags" value={f.tags} onChange={(e) => set('tags')(e.target.value)} />
       <label className="check"><input type="checkbox" checked={!!f.published} onChange={(e) => set('published')(e.target.checked ? 1 : 0)} /> Published</label>
+      {ok && <p className="ok" role="status">{ok} The share link is at the top of the page.</p>}
       <Msg error={err} />
       <button className="btn" type="submit">Save post</button>
     </form>
@@ -96,6 +103,7 @@ export function ProjectEdit() {
   const [gallery, setGallery] = useState('')
   const [ready, setReady] = useState(isNew)
   const [err, setErr] = useState('')
+  const [ok, setOk] = useState('')
   useEffect(() => {
     if (isNew) return
     api('/api/admin/projects/' + id).then((r) => {
@@ -110,14 +118,17 @@ export function ProjectEdit() {
     try {
       const urls = gallery.split('\n').map((u) => u.trim()).filter(Boolean)
       const body = { ...f, gallery: JSON.stringify(urls), published: f.published ? 1 : 0 }
-      if (isNew) await api('/api/admin/projects', { method: 'POST', body })
+      let sid = id
+      if (isNew) sid = (await api('/api/admin/projects', { method: 'POST', body })).id
       else await api('/api/admin/projects/' + id, { method: 'PUT', body })
-      nav(-1)
+      setOk('Saved.')
+      if (isNew) nav(`/admin/projects/${sid}`, { replace: true })
     } catch (x) { setErr(x.message) }
   }
   return (
     <form onSubmit={save} className="adm-form wide">
       <h1>{isNew ? 'Add portfolio item' : 'Edit portfolio item'}</h1>
+      {!isNew && <SharePanel kind="project" id={id} title={f.title} published={!!f.published} />}
       <label htmlFor="j-title">Title</label><input id="j-title" value={f.title} onChange={(e) => set('title')(e.target.value)} required />
       <label htmlFor="j-slug">Web address ending (optional)</label><input id="j-slug" value={f.slug} onChange={(e) => set('slug')(e.target.value)} placeholder="made from the title if empty" />
       <label htmlFor="j-sum">Short description (shown on the grid and in link previews)</label><textarea id="j-sum" rows="2" value={f.summary} onChange={(e) => set('summary')(e.target.value)} />
@@ -130,6 +141,7 @@ export function ProjectEdit() {
       <div><LibraryButton type="image" label="Add image from library" onPick={(u) => setGallery((g) => (g ? g + '\n' : '') + u)} /></div>
       <label htmlFor="j-tags">Tags (separated by commas, used for the filters)</label><input id="j-tags" value={f.tags} onChange={(e) => set('tags')(e.target.value)} />
       <label className="check"><input type="checkbox" checked={!!f.published} onChange={(e) => set('published')(e.target.checked ? 1 : 0)} /> Published</label>
+      {ok && <p className="ok" role="status">{ok} The share link is at the top of the page.</p>}
       <Msg error={err} />
       <button className="btn" type="submit">Save item</button>
     </form>

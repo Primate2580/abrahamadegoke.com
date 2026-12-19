@@ -56,6 +56,7 @@ export const fields = [
   { key: 'podcast.title', page: 'Podcast', label: 'Page title', type: 'text', default: 'The podcast' },
   { key: 'podcast.intro', page: 'Podcast', label: 'Page intro', type: 'textarea', default: 'Audio teachings you can play here or in your favourite podcast app.' },
   { key: 'podcast.empty', page: 'Podcast', label: 'No episodes message', type: 'text', default: 'The first episode is on its way.' },
+  { key: 'podcast.back', page: 'Podcast', label: 'Back to all episodes link', type: 'text', default: 'Back to all episodes' },
 
   // Interface (small texts used across the site)
   { key: 'ui.skip', page: 'Interface', label: 'Skip to content link', type: 'text', default: 'Skip to content' },

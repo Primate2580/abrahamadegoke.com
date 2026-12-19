@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useSite } from '../lib/site.jsx'
 import { fmtDate, isChannelId, usePageTitle, ytId } from '../lib/util'
@@ -13,8 +14,16 @@ export default function Live() {
   const { t, live } = useSite()
   const [replays, setReplays] = useState([])
   const [picked, setPicked] = useState(null)
+  const [params] = useSearchParams()
+  const wanted = params.get('replay')
   usePageTitle(`${t('live.title')} · ${t('site.name')}`, t('live.intro'))
   useEffect(() => { api('/api/replays').then(setReplays).catch(() => {}) }, [])
+  // a shared link like /live?replay=12 opens that replay straight away
+  useEffect(() => {
+    if (!wanted || !replays.length) return
+    const r = replays.find((x) => String(x.id) === wanted)
+    if (r) setPicked(r)
+  }, [wanted, replays])
 
   // Decide what the player shows
   let replay = picked || (live.status === 'replay' ? replays[0] : null)

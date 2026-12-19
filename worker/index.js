@@ -164,6 +164,11 @@ app.get('/api/episodes', async (c) => {
   return c.json(results)
 })
 
+app.get('/api/episodes/:id', async (c) => {
+  const row = await c.env.DB.prepare('SELECT id, title, description, embed_url, published_at FROM episodes WHERE id = ? AND published = 1').bind(c.req.param('id')).first()
+  return row ? c.json(row) : c.json({ error: 'Not found' }, 404)
+})
+
 app.get('/api/replays', async (c) => {
   const { results } = await c.env.DB.prepare('SELECT id, title, youtube_id, streamed_at FROM replays ORDER BY streamed_at DESC').all()
   return c.json(results)
@@ -316,6 +321,29 @@ app.get('/blog/:slug', async (c) => {
   const row = await c.env.DB.prepare('SELECT slug, title, excerpt, cover FROM posts WHERE slug = ? AND published = 1').bind(c.req.param('slug')).first()
   return pageWithMeta(c, row, 'blog')
 })
+app.get('/podcast/:id', async (c) => {
+  const row = await c.env.DB.prepare('SELECT id AS slug, title, description AS excerpt FROM episodes WHERE id = ? AND published = 1').bind(c.req.param('id')).first()
+  return pageWithMeta(c, row, 'podcast')
+})
+
+// Short share links: /s/<letter><number>. b = blog post, p = portfolio item, s = series, e = podcast episode, r = replay.
+// The code is built from the item's id, so it never changes, even if the title or web address is edited later.
+const SHORT = {
+  b: ['posts', (r) => `/blog/${r.slug}`, 'published = 1'],
+  p: ['projects', (r) => `/portfolio/${r.slug}`, 'published = 1'],
+  s: ['series', (r) => `/series/${r.slug}`, 'published = 1'],
+  e: ['episodes', (r) => `/podcast/${r.id}`, 'published = 1'],
+  r: ['replays', (r) => `/live?replay=${r.id}`, '1 = 1'],
+}
+app.get('/s/:code', async (c) => {
+  const origin = new URL(c.req.url).origin
+  const m = /^([bpser])([0-9a-z]{1,6})$/.exec(String(c.req.param('code')).toLowerCase())
+  if (!m) return c.redirect(origin + '/', 302)
+  const [table, path, where] = SHORT[m[1]]
+  const row = await c.env.DB.prepare(`SELECT * FROM ${table} WHERE id = ? AND ${where}`).bind(parseInt(m[2], 36)).first()
+  return c.redirect(origin + (row ? path(row) : '/'), 302)
+})
+
 app.get('/series/:slug', async (c) => {
   const row = await c.env.DB.prepare('SELECT slug, title, description AS excerpt, cover FROM series WHERE slug = ? AND published = 1').bind(c.req.param('slug')).first()
   return pageWithMeta(c, row, 'series')

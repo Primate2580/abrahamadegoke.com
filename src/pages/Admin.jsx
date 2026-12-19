@@ -11,6 +11,7 @@ import { AutoStatusPanel, EmailAdmin } from './AdminEmail.jsx'
 import { HeroEditor, SectionManager, FeaturesAdmin, GivingAdmin } from './AdminLayout.jsx'
 import { TestimonialList, TestimonialEdit, SeriesList, SeriesEdit, BookingsAdmin } from './AdminMore.jsx'
 import { languageNames } from '../../shared/languages.js'
+import { CopyLink, SharePanel } from '../components/ShareLink.jsx'
 
 /* ---------- small helpers ---------- */
 function Msg({ ok, error }) {
@@ -267,7 +268,7 @@ function ReplaysAdmin() {
       </form>
       <ul className="adm-list">
         {list.map((r) => (
-          <li key={r.id}><span>{r.title} <small>{fmtDate(r.streamed_at)}</small></span><button className="link-btn" onClick={() => del(r.id)}>Delete</button></li>
+          <li key={r.id}><span>{r.title} <small>{fmtDate(r.streamed_at)}</small></span><CopyLink kind="replay" id={r.id} /><button className="link-btn" onClick={() => del(r.id)}>Delete</button></li>
         ))}
         {list.length === 0 && <li className="muted">No replays yet.</li>}
       </ul>
@@ -292,6 +293,7 @@ function EpisodeList() {
           <li key={e.id}>
             <Link to={`/admin/podcast/${e.id}`}>{e.title}</Link>
             <small>{e.published ? fmtDate(e.published_at) : 'Draft'}</small>
+            <CopyLink kind="episode" id={e.id} published={!!e.published} />
             <button className="link-btn" onClick={() => dup(e.id)}>Duplicate</button>
             <button className="link-btn" onClick={() => del(e.id)}>Delete</button>
           </li>
@@ -308,26 +310,30 @@ function EpisodeEdit() {
   const isNew = id === 'new'
   const [f, setF] = useState({ title: '', description: '', embed_url: '', published: 1, published_at: '' })
   const [err, setErr] = useState('')
+  const [ok, setOk] = useState('')
   useEffect(() => { if (!isNew) api('/api/admin/episodes/' + id).then(setF).catch((x) => setErr(x.message)) }, [id, isNew])
   const save = async (e) => {
     e.preventDefault(); setErr('')
     try {
       const body = { ...f, published: f.published ? 1 : 0 }
-      if (isNew) await api('/api/admin/episodes', { method: 'POST', body })
+      let sid = id
+      if (isNew) sid = (await api('/api/admin/episodes', { method: 'POST', body })).id
       else await api('/api/admin/episodes/' + id, { method: 'PUT', body })
-      nav(-1)
+      setOk('Saved. The share link is at the top of the page.')
+      if (isNew) nav(`/admin/podcast/${sid}`, { replace: true })
     } catch (x) { setErr(x.message) }
   }
   return (
     <form onSubmit={save} className="adm-form">
       <h1>{isNew ? 'Add episode' : 'Edit episode'}</h1>
+      {!isNew && <SharePanel kind="episode" id={id} title={f.title} published={!!f.published} />}
       <label htmlFor="et">Title</label><input id="et" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} required />
       <label htmlFor="ed">Description</label><textarea id="ed" rows="4" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
       <label htmlFor="eu">Spotify episode link</label>
       <input id="eu" value={f.embed_url} onChange={(e) => setF({ ...f, embed_url: e.target.value })} placeholder="https://open.spotify.com/episode/…" required />
       <p className="hint">In Spotify for Creators or Spotify, choose Share → Copy link to episode. Embed links from YouTube and SoundCloud also work.</p>
       <label className="check"><input type="checkbox" checked={!!f.published} onChange={(e) => setF({ ...f, published: e.target.checked ? 1 : 0 })} /> Published</label>
-      <Msg error={err} />
+      <Msg ok={ok} error={err} />
       <button className="btn" type="submit">Save episode</button>
     </form>
   )

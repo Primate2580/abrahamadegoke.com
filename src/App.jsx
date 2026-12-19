@@ -5,6 +5,7 @@ import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
 import Live from './pages/Live.jsx'
 import Podcast from './pages/Podcast.jsx'
+import Episode from './pages/Episode.jsx'
 import About from './pages/About.jsx'
 import Blog from './pages/Blog.jsx'
 import Post from './pages/Post.jsx'
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/live" element={<Live />} />
           <Route path="/podcast" element={<Podcast />} />
+          <Route path="/podcast/:id" element={<Episode />} />
           <Route path="/about" element={<About />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<Post />} />

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { fmtDate } from '../lib/util'
 import { LibraryButton } from './AdminMedia.jsx'
+import { CopyLink, SharePanel } from '../components/ShareLink.jsx'
 
 function Msg({ error }) { return error ? <p className="error" role="alert">{error}</p> : null }
 
@@ -89,6 +90,7 @@ export function SeriesList() {
           <li key={r.id}>
             <Link to={`/admin/series/${r.id}`}>{r.title}</Link>
             <small>{r.published ? 'Published' : 'Draft'}</small>
+            <CopyLink kind="series" id={r.id} published={!!r.published} />
             <button className="link-btn" onClick={() => dup(r.id)}>Duplicate</button>
             <button className="link-btn" onClick={() => del(r.id)}>Delete</button>
           </li>
@@ -110,6 +112,7 @@ export function SeriesEdit() {
   const [pool, setPool] = useState({ post: [], episode: [], replay: [] })
   const [pick, setPick] = useState({ kind: 'post', ref: '' })
   const [err, setErr] = useState('')
+  const [ok, setOk] = useState('')
   useEffect(() => {
     Promise.all([api('/api/admin/posts'), api('/api/admin/episodes'), api('/api/admin/replays')]).then(([post, episode, replay]) => setPool({ post, episode, replay })).catch(() => {})
     if (!isNew) {
@@ -132,12 +135,14 @@ export function SeriesEdit() {
       if (isNew) sid = (await api('/api/admin/series', { method: 'POST', body })).id
       else await api('/api/admin/series/' + id, { method: 'PUT', body })
       await api(`/api/admin/series/${sid}/items`, { method: 'PUT', body: { items } })
-      nav(-1)
+      setOk('Saved. The share link is at the top of the page.')
+      if (isNew) nav(`/admin/series/${sid}`, { replace: true })
     } catch (x) { setErr(x.message) }
   }
   return (
     <form onSubmit={save} className="adm-form wide">
       <h1>{isNew ? 'Add series' : 'Edit series'}</h1>
+      {!isNew && <SharePanel kind="series" id={id} title={f.title} published={!!f.published} />}
       <label htmlFor="s-t">Title</label><input id="s-t" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} required />
       <label htmlFor="s-s">Web address ending (optional)</label><input id="s-s" value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value })} />
       <label htmlFor="s-d">Description</label><textarea id="s-d" rows="3" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
@@ -169,6 +174,7 @@ export function SeriesEdit() {
         <button type="button" className="btn btn-ghost" onClick={add}>Add</button>
       </div>
       <label className="check"><input type="checkbox" checked={!!f.published} onChange={(e) => setF({ ...f, published: e.target.checked ? 1 : 0 })} /> Published</label>
+      {ok && <p className="ok" role="status">{ok}</p>}
       <Msg error={err} />
       <button className="btn" type="submit">Save series</button>
     </form>
